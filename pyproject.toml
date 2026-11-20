@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools >= 79"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "harvest"
+version = "1.0"
+authors = [
+    {name = "Nathan Guyot", email = "nathanguyot3@gmail.com"}
+]
+maintainers = [
+    {name = "Nathan Guyot", email = "nathanguyot3@gmail.com"}
+]
+description = "Hill-valled based Adaptive Real-Valued multimodal Evolutionary STrategy (HARVEST)"
+dependencies = [
+    "numpy",
+    "scipy",
+    "scikit-learn",
+    "cma"
+]
+readme = "README.md"
+license = "BSD-3-Clause"
+license-files = ["LICEN[CS]E"]
+
+[project.urls]
+Homepage = "https://github.com/MadelineCeleste/HARVEST"
+
+[project.optional-dependencies]
+plotting = ["matplotlib"]
+
+[tool.setuptools.packages.find]
+include = ["harvest"]
