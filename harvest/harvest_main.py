@@ -5,6 +5,7 @@
 import numpy as np
 from .utils import math_utils as mu
 from typing import Callable
+from .hvc import hv_clustering
 
 class HarvestParameters:
     """Sets parameters default values as a dictionnary
@@ -72,7 +73,12 @@ class HarvestOptima:
 
             self.archive._add_to_arxiv(x,y) #add newly sampled points to archive
 
-            x,y = self._sort_xy(x,y)#ordering for HVC
+            x_hv, y_hv = self.archive._stack_optima(x,y) #adding optima for HVC
+            x_hv,y_hv = self._sort_xy(x_hv,y_hv)#ordering for HVC
+
+            cluster = hv_clustering(x_hv, y_hv, self.n_dim, self.evaluate.eval) #hill_valley clustering
+
+            return(x_hv,cluster)
 
     def _cut_xy(self, x, y):
 
@@ -125,8 +131,8 @@ class Archive():
         self.n_dim = n_dim
         self.arxiv = {"x":np.empty((fe_budget, n_dim), dtype=np.float64),
                        "y":np.empty(fe_budget, dtype=np.float64)}
-        self.optima = {"x":np.empty(n_dim),
-                        "y":np.empty(1)}
+        self.optima = {"x":np.empty((0,n_dim)),
+                        "y":np.empty(0)}
         self.arxiv_i = 0
 
     def _add_to_arxiv(self,x,y):
@@ -134,3 +140,12 @@ class Archive():
         self.arxiv["x"][self.arxiv_i:self.arxiv_i+len(y),:] = x
         self.arxiv["y"][self.arxiv_i:self.arxiv_i+len(y)] = y
         self.arxiv_i += len(y)
+
+    def _stack_optima(self,x,y):
+
+        if len(self.optima['y']) > 0:
+            x_stacked = np.vstack((self.optima["x"],x))
+            y_concat = np.concatenate(self.optima["y"],y)
+        else:
+            return(x,y)
+        return(x_stacked, y_concat)
