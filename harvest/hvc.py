@@ -1,6 +1,6 @@
 import numpy as np
 
-def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval):
+def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive):
 
     """Basic implementation of hv-clustering based on the HillVallEA method
     x,y array are already sorted and optima are already added
@@ -10,10 +10,15 @@ def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval):
     n = len(y)
     trials = np.full((n,n_dim+1), fill_value=-1)#negative value indicates no trials, otherwise, trial against x at index value
 
-    cluster = np.full(n,fill_value=-1)
-    cluster[0] = 0
+    n_cluster = np.full(n,fill_value=-1)
+    n_cluster[0] = 0
 
     EEL = (1/n)**(1/n_dim)
+
+    clusters = [[x[0]]]
+    supports = [[]]
+
+    sample_x, sample_y = [], []
 
     for i in range(1,n):
 
@@ -33,21 +38,60 @@ def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval):
 
         for j in trials[i,:k]:
             delta = x[j] - a
-            n_samples = 1 + int(np.floor(np.linalg.norm(delta)/EEL))
+            distance = np.linalg.norm(delta)
+            n_samples = 1 + int(np.floor(distance/EEL))
 
-            if n_samples == 1:
-                cluster[i] = cluster[j]
+            if (distance <= EEL) and (i > 0.5*n): #only for the 50% worst points
+                n_cluster[i] = n_cluster[j]
+                clusters[n_cluster[j]].append(x[i]) #no support point to add, we skipped midpoint
                 break
 
             step = delta/(n_samples+1)
-            for l in range(1,n_samples+1):
-                if eval(a+l*step) < y_a:
-                    break #found a valley
+            samples = np.array([a + step*l for l in range(1,n_samples+1)])
+            for sample in samples:
+                y_s = eval(sample)
+                sample_x.append(sample) #for archive purposes
+                sample_y.append(y_s[0]) #for archive purposes
+                if y_s[0] < y_a:
+                    break #found a valley ; no support kept
             else:
-                cluster[i] = cluster[j] #same cluster since every sample passed
+                n_cluster[i] = n_cluster[j] #same cluster since every sample passed
+                clusters[n_cluster[j]].append(x[i])
+                supports[n_cluster[j]].extend(sample for sample in samples)
+                #all support point kept ; only case (aka, the full pass case)
                 break
         else:
-            cluster[i] = next_cid #all neighbors failed
+            n_cluster[i] = next_cid #all neighbors failed
+            clusters.append([x[i]]) #no support points to keep here again
+            supports.append([])
             next_cid += 1
 
-    return(cluster)
+    archive._add_to_arxiv(np.asarray(sample_x),np.asarray(sample_y))
+
+    clusters = [np.asarray(cluster) for cluster in clusters]
+    supports = [np.asarray(support) for support in supports]
+
+    clusters = {"clusters":clusters, "supports":supports}
+
+    return(clusters)
+
+def affine_rank_check(clusters):
+
+    #here, only cluster is passed. HV-samples are useless in giving new directions, since they lie on the segment linking two points of the cluster already.
+
+    affine_ranks = []
+
+    for cluster in clusters["clusters"]:
+
+        if len(cluster) < 0:
+            affine_ranks.append(0)
+
+        centered = cluster - cluster[0] #centering from one row to reduce cancellation in the mean
+        centered -= centered.mean(axis=0) #centered = x_cluster - x_cluster.mean(axis=0) ; done in this order for numerical reasons
+        singular = np.linalg.svd(centered, compute_uv=False) #singular value decomposition, aka, spread if centered points along one of the cluster's principal directions; so if there is enough direction (n_dim) where the spread is large enough, congratulation, full affine rank.
+        scale = max(float(singular[0]), float(np.linalg.norm(cluster)))#that's just the scale for numerical precision, so that we don't count every little thing as it's own direction
+        tolerance = np.finfo(float).eps*max(cluster.shape)*scale #cutoff on the scale of whatever singular value is non-zero
+        affine_ranks.append(int(np.count_nonzero(singular > tolerance))) #how many singular values are above tolerance, giving the actual rank
+
+    return(np.asarray(affine_ranks))
+

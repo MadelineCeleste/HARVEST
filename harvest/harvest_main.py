@@ -5,7 +5,7 @@
 import numpy as np
 from .utils import math_utils as mu
 from typing import Callable
-from .hvc import hv_clustering
+from .hvc import hv_clustering, affine_rank_check
 
 class HarvestParameters:
     """Sets parameters default values as a dictionnary
@@ -19,7 +19,7 @@ class HarvestParameters:
             maximin sampling.
         """
 
-    n_pop_init_per_dim: int = 32
+    n_pop_init_per_dim: int = 500
     n_pop_cap_per_dim: int = 1024
     oversampling_factor: int = 8
     selection_cut: float = 0.25
@@ -76,9 +76,14 @@ class HarvestOptima:
             x_hv, y_hv = self.archive._stack_optima(x,y) #adding optima for HVC
             x_hv,y_hv = self._sort_xy(x_hv,y_hv)#ordering for HVC
 
-            cluster = hv_clustering(x_hv, y_hv, self.n_dim, self.evaluate.eval) #hill_valley clustering
+            self.clusters = hv_clustering(x_hv, y_hv, self.n_dim, self.evaluate.eval, self.archive) #hill_valley clustering
 
-            return(x_hv,cluster)
+            self.affine_ranks = affine_rank_check(self.clusters)
+
+            
+
+
+            return(self.clusters)
 
     def _cut_xy(self, x, y):
 
@@ -89,7 +94,7 @@ class HarvestOptima:
 
     def _sort_xy(self, x, y):
 
-        idx = np.argsort(y) #highest first
+        idx = np.argsort(y)[::-1] #highest first
         return(x[idx,:], y[idx])
 
 
@@ -120,7 +125,7 @@ class Evaluator():
         y = np.array([float(np.asarray(self.func(xs)).ravel()[0]) for xs in self.to_real_coords(x)]) #.ravel()[0] for [xx.xx] cases
         self.func_evals += n
 
-        return(y)
+        return(y) #careful, even for a singular value, this returns an array [[value]]
 
 class Archive():
 
