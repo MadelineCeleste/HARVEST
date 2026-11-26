@@ -5,7 +5,8 @@
 import numpy as np
 from .utils import math_utils as mu
 from typing import Callable
-from .hvc import hv_clustering, affine_rank_check
+from . import hvc as hv
+from . import local_opt as cmaes
 
 class HarvestParameters:
     """Sets parameters default values as a dictionnary
@@ -76,14 +77,36 @@ class HarvestOptima:
             x_hv, y_hv = self.archive._stack_optima(x,y) #adding optima for HVC
             x_hv,y_hv = self._sort_xy(x_hv,y_hv)#ordering for HVC
 
-            self.clusters = hv_clustering(x_hv, y_hv, self.n_dim, self.evaluate.eval, self.archive) #hill_valley clustering
+            self.clusters, self.clusters_y, eel = hv.hv_clustering(x_hv, y_hv, self.n_dim, self.evaluate.eval, self.archive) #hill_valley clustering
 
-            self.affine_ranks = affine_rank_check(self.clusters)
+            self.affine_ranks = hv.affine_rank_check(self.clusters)
 
-            
+            self.cma_pop = 2*int(4+np.floor(3*np.log(self.n_dim))) #TODO: this is a variable, not something that should be fixed, in fact, that's for the whole cma_options.
+            #TODO: except bounds, bounds should stay [0,1], no reason to change that one.
+            self.cma_options = {"popsize": self.cma_pop, "verbose": -9, "tolfun": 1e-5, "CMA_elitist": True, "CMA_diagonal": False, "tolx": 1e-14, "tolxstagnation": False, "bounds": [0,1]}
 
+            self.CMAopt = cmaes.CMAES_opt(self.evaluate.eval, self.n_dim, eel, self.master_seed, self.cma_options)
+
+            for cluster, cluster_y, support, support_y, rank in zip(
+                self.clusters["clusters"],
+                self.clusters_y["clusters"],
+                self.clusters["supports"],
+                self.clusters["supports_y"],
+                self.affine_ranks):
+
+                if rank == self.n_dim:
+
+                    if len(support_y) > 0:
+
+                        full_cluster = np.vstack([cluster, support])
+                        full_cluster_y = np.concatenate([cluster_y, support_y])
+
+                    self.CMAopt.set_CMAEvolSetup(full_cluster, full_cluster_y)
+
+                boop = self.CMAopt.optimize()
 
             return(self.clusters)
+
 
     def _cut_xy(self, x, y):
 
