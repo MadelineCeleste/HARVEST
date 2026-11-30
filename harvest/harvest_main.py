@@ -81,17 +81,16 @@ class HarvestOptima:
 
             self.affine_ranks = hv.affine_rank_check(self.clusters)
 
-            self.cma_pop = 2*int(4+np.floor(3*np.log(self.n_dim))) #TODO: this is a variable, not something that should be fixed, in fact, that's for the whole cma_options.
-            #TODO: except bounds, bounds should stay [0,1], no reason to change that one.
+            self.cma_pop = 2*int(4+np.floor(3*np.log(self.n_dim))) #TODO: this is a variable, not something that should be fixed, in fact, that's for the whole cma_options, except bounds, bounds should stay [0,1], no reason to change that one.
             self.cma_options = {"popsize": self.cma_pop, "verbose": -9, "tolfun": 1e-5, "CMA_elitist": True, "CMA_diagonal": False, "tolx": 1e-14, "tolxstagnation": False, "bounds": [0,1]}
 
-            self.CMAopt = cmaes.CMAES_opt(self.evaluate.eval, self.n_dim, eel, self.master_seed, self.cma_options)
+            self.CMAopt = cmaes.CMAES_opt(self.evaluate.eval, self.n_dim, self.master_seed, self.cma_options)
 
             for cluster, cluster_y, support, support_y, rank in zip(
                 self.clusters["clusters"],
-                self.clusters_y["clusters"],
+                self.clusters_y["clusters_y"],
                 self.clusters["supports"],
-                self.clusters["supports_y"],
+                self.clusters_y["supports_y"],
                 self.affine_ranks):
 
                 if rank == self.n_dim:
@@ -103,7 +102,12 @@ class HarvestOptima:
 
                     self.CMAopt.set_CMAEvolSetup(full_cluster, full_cluster_y)
 
-                boop = self.CMAopt.optimize()
+                x_arr, y_arr, x_sample_arr, y_sample_arr, is_local = self.CMAopt.optimize(self.archive.optima,self.evaluate.eval)
+
+                self.archive._add_to_arxiv(x_arr, y_arr)
+                self.archive._add_to_arxiv(x_sample_arr, y_sample_arr)
+
+                
 
             return(self.clusters)
 

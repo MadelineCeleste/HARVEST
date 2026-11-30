@@ -4,7 +4,7 @@ def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive):
 
     """Basic implementation of hv-clustering based on the HillVallEA method
     x,y array are already sorted and optima are already added
-    
+
     This particular implementation is NOT paralelisation friendly, but saves the most function evaluations"""
 
     n = len(y)
