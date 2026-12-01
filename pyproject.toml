@@ -16,7 +16,8 @@ dependencies = [
     "numpy",
     "scipy",
     "scikit-learn",
-    "cma"
+    "cma",
+    "hnswlib"
 ]
 readme = "README.md"
 license = "BSD-3-Clause"

@@ -243,4 +243,3 @@ def quadratic_core(x, y, cov, accuracy):
 
     #todo: IF QUADRATIC CORES RETURN NONE, THEN USE MVEE AS QUADRATIC CORE !!
     return(center, A)
-
