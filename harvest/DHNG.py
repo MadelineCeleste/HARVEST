@@ -1,11 +1,11 @@
 import numpy as np
 from scipy.spatial import cKDTree
 from scipy.spatial.distance import cdist
+from . import ellipsoids as ells
 
 class Tree:
 
-    def __init__(self, n_dim, fe_budget, seed=0):
-
+    def __init__(self, n_dim, fe_budget, seed=None):
 
         self.n_dim = n_dim
         self.fe_budget = fe_budget
@@ -27,7 +27,7 @@ class Tree:
             self.tree.init_index(max_elements=1024,
                                  M=16,
                                  ef_construction=160,
-                                 random_seed=int(seed) & 0x7fffffff)
+                                 random_seed= 0 if seed is None else int(seed) & 0x7fffffff)
             self.tree.set_ef(160) #todo: maybe settable ?
             self.tree.set_num_threads(1)#todo: para ?
 
@@ -97,10 +97,7 @@ class Tree:
         n_old = self.n_indexed
         if n > n_old:
             self.tree = cKDTree(x)
-            dd, ii = self.tree.query(x[n_old:], k=k+1, workers=1)#todo: para?
-            other = ii != np.arange(n_old, n)[:, None]
-            ids[n_old:] = ii[other].reshape(n-n_old,k)
-            distances[n_old:] = dd[other].reshape(n-n_old,k)
+            ids[n_old:] , distances[n_old:] = self._archive_neighbors(n_old, k)
             if n_old > 0 : #weird condition no ?
 
                 order = np.lexsort((ids[:n_old], distances[:n_old]), axis=1)
@@ -114,7 +111,8 @@ class Tree:
         self.n_indexed = n
         self.n_builds += 1
 
-        return(ids, distances)
+        self.ids = ids
+        self.distances = distances
 
     def _merge_new_kd(self, x, old_ids, old_distances):
 
@@ -172,7 +170,8 @@ class Tree:
         self.n_indexed = n
         self.n_builds += 1
 
-        return(ids, distances)
+        self.ids = ids
+        self.distances = distances
 
     def _archive_neighbors(self, start, k):
         ### finds first k non-self neighbors for each archive row from start onwards ###
@@ -223,3 +222,93 @@ class Tree:
                     distances[row] = lengths[keep]
 
         return(ids, distances)
+
+### DHNG ###
+
+def build_dhng(archive, tree):
+
+    n = archive.arxiv_i
+    y = archive.arxiv["y"][:n]
+
+    #ties are broken by archive order --> kind=stable
+    order = np.argsort(-y, kind="stable")
+
+    neighbors, distances, order = tree.ids, tree.distances, order
+
+    ## find successors (highest and nearest) improving ##
+
+    n = len(order)
+    rows = np.arange(n)
+    rank = np.empty(n)
+    rank[order] = rows
+    neighbor_rank = rank[neighbors]
+    eligible = neighbor_rank < rank[:,None]
+
+    highest = neighbors[rows, neighbor_rank.argmin(axis=1)]
+    highest[rank[highest] > rank] = -1
+
+    #equal distances --> ties broken by archive (again)
+    nearest_distance = np.min(distances, axis=-1, where=eligible, initial=np.inf)
+    closest = eligible & (distances == nearest_distance[:,None])
+    nearest = np.min(neighbors, axis=1, where=closest, initial=n)
+    nearest[(nearest == n ) | (nearest == highest)] = -1
+
+    successors = np.column_stack((highest, nearest))
+
+    # membership propagation in owners #
+
+    owners = archive.owners[:n]
+
+    mass, pure_owner = propagate_ownership(order, successors, owners)
+
+    # formatting #
+
+    dhng = {"order": order,
+            "successors": successors,
+            "neighbor_radius": tree.distances[:,-1].copy(),
+            "mass": mass,
+            "pure_owner": pure_owner}
+
+    return(dhng)
+
+def propagate_ownership(order, successors, owners):
+
+    #used for classic DNHG and for quadratic core shrinking
+
+    anchored = owners >= 0
+    mass = anchored.astype(np.float64)
+    pure_owner = owners.copy()
+
+    for i in order:
+        if anchored[i]:
+            continue
+
+        highest, nearest = successors[i]
+        if highest == -1:
+            continue
+
+        mass[i] = mass[highest]
+        pure_owner[i] = pure_owner[highest]
+
+        if nearest != -1:
+            mass[i] = 0.5 * (mass[highest] + mass[nearest])
+            if pure_owner[highest] != pure_owner[nearest]:
+                pure_owner[i] = -2 #mixed
+
+    return(mass, pure_owner)
+
+def repulse(x, rolls, tree, graph):
+
+    x = np.atleast_2d(x)
+
+    if graph is None or len(graph["mass"]) == 0:
+        return(np.zeros(len(x), dtype=bool))
+
+    distances, neighbors = tree.query(x)
+    inside = distances <= graph["neighbor_radius"][neighbors]
+
+    proba = np.mean(graph["mass"][neighbors]*inside, axis=1)
+
+    cond = np.asarray(rolls) > 1.0 - proba
+
+    return(cond)

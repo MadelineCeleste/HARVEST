@@ -29,5 +29,5 @@ Homepage = "https://github.com/MadelineCeleste/HARVEST"
 [project.optional-dependencies]
 plotting = ["matplotlib"]
 
-[tool.setuptools.packages.find]
-include = ["harvest"]
+[tool.setuptools.packages.find],
+include = ["harvest", "harvest.*]

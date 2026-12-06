@@ -12,20 +12,18 @@ def fit_MVEE(x, y, n_nearest = None):
     x_opt = x[0,:]
     x = x[1:]
 
-    if n_nearest is None: #fits the whole cloud with an MVEE if no n_nearest is specified.
-        n_nearest = len(x)
-    elif not 0 <= n_nearest <= len(x):
-        raise ValueError(f"Requested {n_nearest} points for Khachiyan's MVEE fitting algorithm, only {len(x)} available") #todo: When can this occur ?
+    if n_nearest is not None and n_nearest < 0:
+        raise ValueError("n_nearest must be non-negative")
 
-    distances = np.argsort(np.sum((x - x_opt)**2, axis=1))
-    x_near = x[distances[:n_nearest]] #n_nearest neighbors
+    idx = np.argsort(np.sum((x - x_opt)**2, axis=1))
+    x_near = x[idx[:n_nearest]]
 
     x = np.vstack([x_opt, x_near])
     n, n_dim = x.shape
 
     #### Below - Khachiyan's algorithm ####
 
-    #todo: all tol and max_iter parameters below should be setable, of course
+    #todo: tol and max_iter parameters below should be setable, of course
     p = n_dim + 1
     tol = 0.01
     max_iter = 500
@@ -241,5 +239,80 @@ def quadratic_core(x, y, cov, accuracy):
     if opt_dist_sq > 1:
         A /= opt_dist_sq
 
-    #todo: IF QUADRATIC CORES RETURN NONE, THEN USE MVEE AS QUADRATIC CORE !!
     return(center, A)
+
+def check_containement(x, ellipsoid):
+    #ellipsoids is a (center, A) here ; x is a batch of points
+
+    center, A = ellipsoid
+    delta = np.asarray(x) - center
+
+    inside = np.sum((delta@A)*delta, axis=-1) <= 1.0 + 1e-12
+    return(inside)
+
+def owners_quadratic(archive, quadratic_cores):
+    #attributes owners according to quadratic cores
+
+    n = archive.arxiv_i
+    x = archive.arxiv["x"][:n]
+    owners = archive.owners[:n].copy()
+    #this copy is mandatory, because it is also used for the quadratic core shrinking, which mutates owners if no copy().
+    unassigned = np.flatnonzero(owners == -1)
+
+    for elite_id, core in enumerate(quadratic_cores):
+        if not len(unassigned):
+            break
+        if core is None:
+            continue
+
+        inside = check_containement(x[unassigned], core)
+        owners[unassigned[inside]] = elite_id
+        unassigned = unassigned[~inside]
+
+    return(owners)
+
+def shrink_core(core, elite, foreign):
+
+    #emergency shrinking in case a pure point from another elite is discovered in another quadratic core. This is EXTREMELY rare to trigger, but can save accidental edge cases where a quadratic core got a bit elongated
+
+    center, A = core
+    hits = foreign[check_containement(foreign, core)]
+    if len(hits) == 0:
+        return(core)
+
+    eig, V = np.linalg.eigh(A)
+    axes = 1 / np.sqrt(eig)
+    elite_u = (elite-center)@V
+    limit = 1 + 1e-12 #check containement threshold, just for numerical purposes
+
+    for u in (hits-center)@V:
+        z2 = (u/axes)**2
+        q = z2.sum()
+        if q > limit:
+            continue
+
+        for j in np.argsort(z2)[::-1]:
+            rest = q - z2[j]
+            if u[j] == 0 or rest >= 1:
+                continue
+
+            trial = axes.copy()
+            trial[j] = (1-1e-6)*abs(u[j])/np.sqrt(1-rest)
+
+            if not 0 < trial[j] < axes[j]:
+                continue
+
+            elite_q = np.sum((elite_u/trial)**2)
+            foreign_q = np.sum((u/trial)**2)
+
+            if elite_q <= limit < foreign_q:
+                axes = trial
+                break
+        else:
+            return(None)
+
+    result = (center, V@np.diag(1/axes**2)@V.T)
+    if not check_containement(elite, result) or check_containement(foreign, result).any():
+        return(None)
+
+    return(result)

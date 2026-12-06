@@ -1,6 +1,6 @@
 import numpy as np
 
-def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive):
+def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive, n_opt):
 
     """Basic implementation of hv-clustering based on the HillVallEA method
     x,y array are already sorted and optima are already added
@@ -10,37 +10,41 @@ def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive):
     n = len(y)
     trials = np.full((n,n_dim+1), fill_value=-1)#negative value indicates no trials, otherwise, trial against x at index value
 
-    #TODO: add optima at the top bud
-
+    n_fill = max(1, n_opt)
     n_cluster = np.full(n,fill_value=-1)
-    n_cluster[0] = 0
+    n_cluster[:n_fill] = np.arange(n_fill)
+    next_cid = n_fill
 
     EEL = (1/n)**(1/n_dim)
 
-    clusters = [[x[0]]]
-    clusters_y = [[y[0]]]
-    supports = [[]]
-    supports_y = [[]]
+    clusters   = [[x[i]] for i in range(n_fill)]
+    clusters_y = [[y[i]] for i in range(n_fill)]
+    supports   = [[] for _ in range(n_fill)]
+    supports_y = [[] for _ in range(n_fill)]
+    n_support = []
 
     sample_x, sample_y = [], []
 
-    for i in range(1,n):
+    for i in range(n_fill,n):
 
-        dists = np.sum((x[:i]-x[i])**2,axis=1)
+        eligible = np.flatnonzero(y[:i] >= y[i])
+        k = min(len(eligible), n_dim + 1)
+        if k == 0:
+            continue
 
-        k = min(i,n_dim+1)
-        index_nearest = np.argpartition(dists, k-1)[:k]#neat trick to avoid full sorting dists
-        trials[i,:k] = index_nearest[np.argsort(dists[index_nearest])]
+        dists = np.sum((x[eligible] - x[i])**2, axis=1)
+        nearest = np.argpartition(dists, k - 1)[:k]
+        nearest = nearest[np.argsort(dists[nearest])]
+        trials[i, :k] = eligible[nearest]
 
-    next_cid = 1 #next_cluster_id
-
-    for i in range(1,n):
+    for i in range(n_fill,n):
 
         a = x[i]
         y_a = y[i]
-        k = min(i,n_dim+1)
 
-        for j in trials[i,:k]:
+        neighbors = trials[i]
+
+        for j in neighbors[neighbors>=0]:
             delta = x[j] - a
             distance = np.linalg.norm(delta)
             n_samples = 1 + int(np.floor(distance/EEL))
@@ -54,18 +58,20 @@ def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive):
             step = delta/(n_samples+1)
             samples = np.array([a + step*l for l in range(1,n_samples+1)])
             for sample in samples:
-                y_s = eval(sample)
+                y_s = eval(sample)[0]
                 sample_x.append(sample) #for archive purposes
-                sample_y.append(y_s[0]) #for archive purposes
-                if y_s[0] < y_a:
+                sample_y.append(y_s) #for archive purposes
+                n_support.append(-1)
+                if y_s < y_a:
                     break #found a valley ; no support kept
             else:
                 n_cluster[i] = n_cluster[j] #same cluster since every sample passed
                 clusters[n_cluster[j]].append(x[i])
                 clusters_y[n_cluster[j]].append(y[i])
 
-                supports[n_cluster[j]].extend(sample for sample in samples)
+                supports[n_cluster[j]].extend(samples)
                 supports_y[n_cluster[j]].extend(sample_y[-n_samples:])
+                n_support[-n_samples:] = [n_cluster[j]]*n_samples
                 #all support point kept ; only case (aka, the full pass case)
                 break
         else:
@@ -76,7 +82,8 @@ def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive):
             supports_y.append([])
             next_cid += 1
 
-    archive._add_to_arxiv(np.asarray(sample_x),np.asarray(sample_y))
+    if sample_x: #normally this cannot ever be untrue, EXCEPT in one specific case, wher there are more elites than fresh points AND all fresh points are packed together. Never seen it myself but hey, better safe than sorry
+        archive._add_to_arxiv(np.asarray(sample_x), np.asarray(sample_y))
 
     clusters = [np.asarray(cluster) for cluster in clusters]
     supports = [np.asarray(support, dtype=x.dtype).reshape(-1, n_dim) for support in supports] #in case no support points exist, the reshape keeps everything consistent
@@ -87,7 +94,7 @@ def hv_clustering(x:np.ndarray, y:np.ndarray, n_dim:int, eval, archive):
     clusters = {"clusters":clusters, "supports":supports}
     clusters_y = {"clusters_y":clusters_y, "supports_y":supports_y}
 
-    return(clusters, clusters_y, EEL)
+    return(clusters, clusters_y, EEL, n_cluster, np.asarray(n_support))
 
 def affine_rank_check(clusters):
 
