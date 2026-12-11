@@ -17,7 +17,8 @@ dependencies = [
     "scipy",
     "scikit-learn",
     "cma",
-    "hnswlib"
+    "hnswlib",
+    "numba"
 ]
 readme = "README.md"
 license = "BSD-3-Clause"
@@ -29,5 +30,8 @@ Homepage = "https://github.com/MadelineCeleste/HARVEST"
 [project.optional-dependencies]
 plotting = ["matplotlib"]
 
-[tool.setuptools.packages.find],
-include = ["harvest", "harvest.*]
+[tool.setuptools.packages.find]
+include = ["harvest", "harvest.*"]
+
+[tool.setuptools.package-data]
+"harvest.tests" = ["cec2013_datafiles/*.dat"]

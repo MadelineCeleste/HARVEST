@@ -1,0 +1,58 @@
+{
+  "restart": 5,
+  "jit_enabled": false,
+  "rows_old": 18879,
+  "rows_new": 5899,
+  "pairs": 111367221,
+  "seconds": [
+    104.3503364379867
+  ],
+  "median_seconds": 104.3503364379867,
+  "counters": {
+    "verified": 27533,
+    "inserted": 27475,
+    "pairs": 111367221
+  },
+  "input_hashes": [
+    "ff6ae0af30c2793f3fd6cf93465361607059926b0ef30962ab95383bfbcacb42",
+    "9a9157f9a262caa68a2de52785d866174f623189fe49ef41acb8415ad816fbe4",
+    "efaaad53cca27b17349529b10a52086ef036d28ba43a8c4b1d7e924e081bb672"
+  ],
+  "output_hashes": [
+    "f52c6f7683698382ee7fabe2cfb4c44c8fb79f38b3d817d2f2352cac2a7763e5",
+    "911618a9cd2ac8eab6cb5b2d1ee2c0b198b15ab2d0562d9ec96f84e544974ef1"
+  ],
+  "numba": "0.67.0",
+  "numpy": "2.4.4",
+  "python": "3.12.3",
+  "pools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "/home/guyot/hidden_desktop/PhD/HARVEST_deprecated/venv_harvest/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+      "version": "0.3.31.188.0",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "/home/guyot/hidden_desktop/PhD/HARVEST_deprecated/venv_harvest/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "filepath": "/home/guyot/hidden_desktop/PhD/HARVEST_deprecated/venv_harvest/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+      "version": null
+    }
+  ]
+}

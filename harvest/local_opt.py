@@ -7,9 +7,8 @@ class CMAES_opt:
 
     """Local optimization using the pycma package"""
 
-    def __init__(self, n_dim, eel, accuracy, cma_seed, cma_options):
+    def __init__(self, n_dim, accuracy, cma_seed, cma_options):
 
-        self.eel = eel
         self.cma_seed = cma_seed
         self.n_dim = n_dim
         self.options = cma_options
@@ -19,7 +18,9 @@ class CMAES_opt:
         self.lopt_gen_factor = 50 #todo: should be tunable
         self.accuracy = accuracy
 
-    def set_CMAEvolSetup(self, x, y):
+    def set_CMAEvolSetup(self, x, y, i_head, seed=None):
+
+        options = {**self.options, "seed":seed}
 
         m0 = x.mean(axis=0) #init mean for CMA-ES
 
@@ -29,7 +30,7 @@ class CMAES_opt:
         sigma0 = np.sqrt(mean_variance)
         C0 = cov/mean_variance #C0 from sigma0**2 * C0 = cov; tr(C0)=d ; C0 the set as the initial CMA-ES C.
 
-        self.es = cma.CMAEvolutionStrategy(m0, sigma0, options=self.options)
+        self.es = cma.CMAEvolutionStrategy(m0, sigma0, options=options)
 
         if type(self.es.sm) is not cma.sampler.GaussFullSampler:
             raise TypeError('Expected the default pycma full sampler')
@@ -39,29 +40,31 @@ class CMAES_opt:
         self.es._updateBDfromSM() #synchronize this computation with the updated sampler, so that the first generation is correct
 
         ### initializing the head at cluster's head ###
-        i_head = np.argmax(y)
         self.es.best.update([x[i_head]], arf=[-float(y[i_head])], evals=0)
         self.es.best.evals = 0
         self.es.best.x_geno = self.es.gp.geno(
             x[i_head], from_bounds=self.es.boundary_handler.inverse, copy=True
         )#note ; from_bounds here is necessary since x_geno coordinates are from the internal Gaussian draw and are not necessarly corresponding to the correct mapping in [0,1]^d
 
-    def optimize(self, optima, eval, opt_mode):
+    def optimize(self, x, y, optima, eval, opt_mode, seed=None):
 
-        mean_y = []
-        n_gens = 0
-
-        best_seen = -float(self.es.best.f)
-        x_arr = np.array([self.es.best.x])
-        y_arr = np.array([-float(self.es.best.f)])
+        i_head = np.argmax(y)
+        head_x = x[i_head]
+        best_seen = float(y[i_head])
+        x_arr = np.array([head_x])
+        y_arr = np.array([best_seen])
 
         x_sample_arr = np.empty((0, self.n_dim))
         y_sample_arr = np.empty(0)
 
-        if len(optima["y"]) > 0:
-            x_sample_arr, y_sample_arr, same_cluster = self.pre_cma_hv(optima, eval, self.es.best.x, best_seen)
+        if len(optima["y"]) > 0: #moving this ahead of set_CMAEvolSetup saves quite some time in some smooth functions cases
+            x_sample_arr, y_sample_arr, same_cluster = self.pre_cma_hv(optima, eval, head_x, best_seen)
             if same_cluster:
                 return(x_arr, y_arr, x_sample_arr, y_sample_arr, True)
+
+        self.set_CMAEvolSetup(x, y, i_head, seed=seed)
+        mean_y = []
+        n_gens = 0
 
         while not self.es.stop():
 

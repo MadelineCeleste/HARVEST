@@ -1,0 +1,77 @@
+--- previous/harvest/harvest_main.py
++++ hv_support/harvest/harvest_main.py
+@@ -229,11 +229,12 @@
+         self.CMAopt.eel = self.eel
+ 
+         #todo LOCKSTEP engine + para of course
+-        for cluster, cluster_y, support, support_y, rank in zip(
++        for cluster, cluster_y, incubated, incubated_y, hv_support, rank in zip(
+             self.clusters["clusters"],
+             self.clusters_y["clusters_y"],
+             self.clusters["incubated"],
+             self.clusters_y["incubated"],
++            self.clusters["supports"],
+             self.affine_ranks
+         ):
+ 
+@@ -241,14 +242,14 @@
+ 
+                 full_cluster, full_cluster_y = cluster, cluster_y
+ 
+-                if len(support_y) > 0:
+-
+-                    full_cluster = np.vstack([cluster, support])
+-                    full_cluster_y = np.concatenate([cluster_y, support_y])
++                if len(incubated_y) > 0:
++
++                    full_cluster = np.vstack([cluster, incubated])
++                    full_cluster_y = np.concatenate([cluster_y, incubated_y])
+ 
+                 x_arr, y_arr, x_sample_arr, y_sample_arr, is_local = self.CMAopt.optimize(
+                     full_cluster, full_cluster_y, self.archive.optima, self.evaluate.eval,
+-                    self.opt_mode, seed=self._next_seed(),
++                    self.opt_mode, seed=self._next_seed(), hv_support=hv_support,
+                 )
+                 #actual local opt
+ 
+--- previous/harvest/local_opt.py
++++ hv_support/harvest/local_opt.py
+@@ -18,13 +18,16 @@
+         self.lopt_gen_factor = 50 #todo: should be tunable
+         self.accuracy = accuracy
+ 
+-    def set_CMAEvolSetup(self, x, y, i_head, seed=None):
++    def set_CMAEvolSetup(self, x, y, i_head, seed=None, *, hv_support=None):
+ 
+         options = {**self.options, "seed":seed}
+ 
+-        m0 = x.mean(axis=0) #init mean for CMA-ES
+-
+-        cov, _ = oas(x)
++        geometry = x
++        if hv_support is not None and len(hv_support):
++            geometry = np.vstack((x, hv_support))
++        m0 = geometry.mean(axis=0)
++
++        cov, _ = oas(geometry)
+         mean_variance = np.trace(cov) / self.n_dim
+ 
+         sigma0 = np.sqrt(mean_variance)
+@@ -46,7 +49,7 @@
+             x[i_head], from_bounds=self.es.boundary_handler.inverse, copy=True
+         )#note ; from_bounds here is necessary since x_geno coordinates are from the internal Gaussian draw and are not necessarly corresponding to the correct mapping in [0,1]^d
+ 
+-    def optimize(self, x, y, optima, eval, opt_mode, seed=None):
++    def optimize(self, x, y, optima, eval, opt_mode, seed=None, *, hv_support=None):
+ 
+         i_head = np.argmax(y)
+         head_x = x[i_head]
+@@ -62,7 +65,7 @@
+             if same_cluster:
+                 return(x_arr, y_arr, x_sample_arr, y_sample_arr, True)
+ 
+-        self.set_CMAEvolSetup(x, y, i_head, seed=seed)
++        self.set_CMAEvolSetup(x, y, i_head, seed=seed, hv_support=hv_support)
+         mean_y = []
+         n_gens = 0
+ 

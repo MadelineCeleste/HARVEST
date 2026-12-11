@@ -1,0 +1,35 @@
+[
+  {
+    "restart": 1,
+    "n_old": 9485,
+    "n_new": 532,
+    "pairs": 5046020,
+    "jit_seconds": 0.00893671199446544,
+    "python_seconds": 4.894003622001037,
+    "speedup": 547.629108449721,
+    "same_outputs_and_work": true,
+    "exact_distance_checks": 3646
+  },
+  {
+    "restart": 5,
+    "n_old": 18879,
+    "n_new": 5899,
+    "pairs": 111367221,
+    "jit_seconds": 0.17275908397277817,
+    "python_seconds": 104.3503364379867,
+    "speedup": 604.0222837395299,
+    "same_outputs_and_work": true,
+    "exact_distance_checks": 27533
+  },
+  {
+    "restart": 7,
+    "n_old": 35300,
+    "n_new": 18650,
+    "pairs": 658345000,
+    "jit_seconds": 0.9859141900087707,
+    "python_seconds": 607.017810410005,
+    "speedup": 615.6903070891038,
+    "same_outputs_and_work": true,
+    "exact_distance_checks": 99317
+  }
+]

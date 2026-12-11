@@ -1,0 +1,170 @@
+{
+  "old_profile": "/home/guyot/hidden_desktop/PhD/HARVEST/results/cec2013_seed1_profile_20261209_2327/F18.json",
+  "shared_profile": "/home/guyot/hidden_desktop/PhD/HARVEST/results/f18_seed1_shared_box_20261210/F18.json",
+  "original_source_path": "/home/guyot/hidden_desktop/PhD/HARVEST/harvest",
+  "baseline_source_checksums_match": true,
+  "baseline_package_versions_match": true,
+  "original_dhng_sha256": "57cf93ee802a4bb416adb3f0af4079ca0fb2653b4f91fea5dea15b01a77cb607",
+  "shared_dhng_sha256": "0aa23eb99610c3411acddf348f5fab0c734373fd397ae8589449a47fa98efe43",
+  "full_original_fit_mvee_calls": 4,
+  "full_original_fit_quadratic_calls": 4,
+  "identity_method": "Replay original seed 1 through restart 4. All four original admissions occurred by that checkpoint; the full run recorded four MVEE fits, one per admission. Coordinates are sorted by one-based optima.dat center row.",
+  "replayed_original_checkpoints": [
+    {
+      "attempt": 1,
+      "completed": 1,
+      "fe": 3475,
+      "elites": 1
+    },
+    {
+      "attempt": 2,
+      "completed": 2,
+      "fe": 6855,
+      "elites": 2
+    },
+    {
+      "attempt": 3,
+      "completed": 3,
+      "fe": 8868,
+      "elites": 2
+    },
+    {
+      "attempt": 4,
+      "completed": 4,
+      "fe": 16681,
+      "elites": 4
+    }
+  ],
+  "total_original_checkpoints": 27,
+  "total_shared_checkpoints": 27,
+  "checkpoint_differences": [],
+  "all_restart_counters_equal": true,
+  "peak_ids_original_one_based": [
+    1,
+    2,
+    5,
+    6
+  ],
+  "peak_ids_shared_one_based": [
+    1,
+    2,
+    5,
+    6
+  ],
+  "original_peak_coordinates_real": [
+    [
+      -3.395111959868429,
+      -3.317308104068802,
+      2.3468404235952693,
+      2.06294830064056,
+      4.371508581055668,
+      3.119868439042227,
+      0.5439693036433804,
+      -4.743715896323396,
+      3.6122030226729525,
+      2.474379719485704
+    ],
+    [
+      4.141253289548883,
+      2.477009382723412,
+      2.6698105111837975,
+      -4.522348609826734,
+      3.6390005655242526,
+      1.8535618833350265,
+      -4.34197800646818,
+      0.6109832905847847,
+      4.009884658602472,
+      -3.2972263809439304
+    ],
+    [
+      1.7577421354350733,
+      1.595735322416143,
+      -4.308937232049131,
+      -2.485061164983005,
+      0.3613651638246598,
+      -0.063265652376149,
+      4.34230453441166,
+      1.8978157365463044,
+      -2.2312628271911845,
+      -2.1564323354895514
+    ],
+    [
+      -1.5615491496500757,
+      4.400022369626971,
+      3.285288784278608,
+      -2.1327463455979387,
+      -3.676146961602673,
+      2.1563065229072613,
+      1.1851750727096624,
+      0.07464500026736598,
+      -1.5700530747519132,
+      2.5192481655594214
+    ]
+  ],
+  "shared_peak_coordinates_real": [
+    [
+      -3.395111959868429,
+      -3.317308104068802,
+      2.3468404235952693,
+      2.06294830064056,
+      4.371508581055668,
+      3.119868439042227,
+      0.5439693036433804,
+      -4.743715896323396,
+      3.6122030226729525,
+      2.474379719485704
+    ],
+    [
+      4.141253289548883,
+      2.477009382723412,
+      2.6698105111837975,
+      -4.522348609826734,
+      3.6390005655242526,
+      1.8535618833350265,
+      -4.34197800646818,
+      0.6109832905847847,
+      4.009884658602472,
+      -3.2972263809439304
+    ],
+    [
+      1.7577421354350733,
+      1.595735322416143,
+      -4.308937232049131,
+      -2.485061164983005,
+      0.3613651638246598,
+      -0.063265652376149,
+      4.34230453441166,
+      1.8978157365463044,
+      -2.2312628271911845,
+      -2.1564323354895514
+    ],
+    [
+      -1.5615491496500757,
+      4.400022369626971,
+      3.285288784278608,
+      -2.1327463455979387,
+      -3.676146961602673,
+      2.1563065229072613,
+      1.1851750727096624,
+      0.07464500026736598,
+      -1.5700530747519132,
+      2.5192481655594214
+    ]
+  ],
+  "nearest_center_distances_original": [
+    1.2392667356687735e-05,
+    1.4203586524034923e-05,
+    1.6418223647725405e-05,
+    1.6004967872678933e-05
+  ],
+  "nearest_center_distances_shared": [
+    1.2392667356687735e-05,
+    1.4203586524034923e-05,
+    1.6418223647725405e-05,
+    1.6004967872678933e-05
+  ],
+  "same_peak_id_set": true,
+  "coordinates_bitwise_equal": true,
+  "max_coordinate_delta": 0.0,
+  "original_prefix_seconds": 6.914390847989125
+}

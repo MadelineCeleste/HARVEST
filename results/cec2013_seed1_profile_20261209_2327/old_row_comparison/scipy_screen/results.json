@@ -1,0 +1,209 @@
+{
+  "dimension": 10,
+  "k": 11,
+  "numpy": "2.4.4",
+  "scipy": "1.17.1",
+  "pools": [
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "/home/guyot/hidden_desktop/PhD/HARVEST_deprecated/venv_harvest/lib/python3.12/site-packages/numpy.libs/libscipy_openblas64_-32a4b2a6.so",
+      "version": "0.3.31.188.0",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "blas",
+      "internal_api": "openblas",
+      "num_threads": 1,
+      "prefix": "libscipy_openblas",
+      "filepath": "/home/guyot/hidden_desktop/PhD/HARVEST_deprecated/venv_harvest/lib/python3.12/site-packages/scipy.libs/libscipy_openblas-6cdc3b4a.so",
+      "version": "0.3.30",
+      "threading_layer": "pthreads",
+      "architecture": "Haswell"
+    },
+    {
+      "user_api": "openmp",
+      "internal_api": "openmp",
+      "num_threads": 1,
+      "prefix": "libgomp",
+      "filepath": "/home/guyot/hidden_desktop/PhD/HARVEST_deprecated/venv_harvest/lib/python3.12/site-packages/scikit_learn.libs/libgomp-e985bcbb.so.1.0.0",
+      "version": null
+    }
+  ],
+  "cases": [
+    {
+      "restart": 1,
+      "n_old": 9485,
+      "n_new": 532,
+      "input_sha256": [
+        "6ed3cf3d6e1399faf2f4df415828afc54adec61de134b00014b6b9564cbb1b22",
+        "e59538462cbfc0df31f63cffdd4feffb4daa824223ae967fc4d247b92c25e596",
+        "78d515d9fe8570ce3e29c9f95f0c63ce6e7ddad0305a26e2a7a571724cb17e81"
+      ],
+      "pass_order": [
+        "tree",
+        "original",
+        "dense",
+        "dense",
+        "tree",
+        "original",
+        "original",
+        "dense",
+        "tree"
+      ],
+      "seconds": {
+        "original": [
+          0.07956760301021859,
+          0.07138547601061873,
+          0.07027994497912005
+        ],
+        "tree": [
+          0.032156603992916644,
+          0.030530143005307764,
+          0.031914933992084116
+        ],
+        "dense": [
+          0.034154980996390805,
+          0.03392214799532667,
+          0.03161692799767479
+        ]
+      },
+      "medians": {
+        "original": 0.07138547601061873,
+        "tree": 0.031914933992084116,
+        "dense": 0.03392214799532667
+      },
+      "reference_comparison": {
+        "tree": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        },
+        "original": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        },
+        "dense": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        }
+      },
+      "speedup": 2.23674208532985
+    },
+    {
+      "restart": 7,
+      "n_old": 35300,
+      "n_new": 18650,
+      "input_sha256": [
+        "d279ef0b6dd017864df7ea865b1bd49b65cd6166fc1cce3bd731ffceb84ef3ef",
+        "ccf364d0397f9e2e992a49d6a283e963615bc7989ccc98fccb8b2f8ec9d540a1",
+        "b8e8943ed46685ed2b50b05b3c4a2ed4cdb99725c08141a2cfba7383d2536d06"
+      ],
+      "pass_order": [
+        "tree",
+        "original",
+        "dense",
+        "dense",
+        "tree",
+        "original",
+        "original",
+        "dense",
+        "tree"
+      ],
+      "seconds": {
+        "original": [
+          8.173547668004176,
+          7.228381905995775,
+          7.331885916006286
+        ],
+        "tree": [
+          2.0634968149825,
+          1.9932104680046905,
+          1.8867825150082354
+        ],
+        "dense": [
+          4.06837503000861,
+          4.022265378996963,
+          3.815687842987245
+        ]
+      },
+      "medians": {
+        "original": 7.331885916006286,
+        "tree": 1.9932104680046905,
+        "dense": 4.022265378996963
+      },
+      "reference_comparison": {
+        "tree": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        },
+        "original": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        },
+        "dense": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        }
+      },
+      "speedup": 3.6784303683423323
+    },
+    {
+      "restart": 23,
+      "n_old": 353571,
+      "n_new": 18146,
+      "input_sha256": [
+        "8dbe0c45c5f6d806b2bc5b59f935a059e89b41aee16dbdb66f03abba0526db14",
+        "be9ce7641c8f4f3ab6dac060405f192bcd0dcb3acc14a6811f732238623da39f",
+        "538f8ea596c4bdd5346dd6efc64b7a9806cd6ce91710f3497d922b4fe969801f"
+      ],
+      "pass_order": [
+        "tree",
+        "dense",
+        "original"
+      ],
+      "seconds": {
+        "original": [
+          58.782417954003904
+        ],
+        "tree": [
+          12.274477498984197
+        ],
+        "dense": [
+          32.246606950007845
+        ]
+      },
+      "medians": {
+        "original": 58.782417954003904,
+        "tree": 12.274477498984197,
+        "dense": 32.246606950007845
+      },
+      "reference_comparison": {
+        "tree": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        },
+        "dense": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        },
+        "original": {
+          "id_mismatches": 0,
+          "distance_bits_different": 0,
+          "max_absolute_distance_difference": 0.0
+        }
+      },
+      "speedup": 4.788995536377706
+    }
+  ]
+}

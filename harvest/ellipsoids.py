@@ -1,16 +1,12 @@
 import numpy as np
+from .DHNG import MIXED, UNKNOWN, UNOWNED
 
-def fit_MVEE(x, y, n_nearest = None):
+CORE_MIN_AXIS = 1e-3
 
-    x, i_near = np.unique(x, return_index = True, axis=0)
-    y = y[i_near]
+def fit_MVEE(x, x_opt, n_nearest = None):
 
-    i_max = np.argsort(y, descending=True)
-
-    x,y = x[i_max], y[i_max]
-
-    x_opt = x[0,:]
-    x = x[1:]
+    x = np.unique(x, axis=0)
+    x = x[np.any(x != x_opt, axis=1)]
 
     if n_nearest is not None and n_nearest < 0:
         raise ValueError("n_nearest must be non-negative")
@@ -54,12 +50,12 @@ def fit_MVEE(x, y, n_nearest = None):
 
     #usual regularisation because numerical can be annoying for small MVEEs
     reg = 1e-12 * max(np.trace(S)/n_dim, 1e-30)
-    S_reg = S + reg*np.eye(n_dim)
-    A = np.linalg.inv(S_reg) / n_dim
-
-    #ensuring all points are indeed contained in the ellipsoid
-    scores = np.sum((centered @ A) * centered, axis=1)
-    A /= max(1, scores.max())
+    identity = np.eye(n_dim)
+    shape = n_dim * (S + reg * identity)
+    scores = np.sum(centered * np.linalg.solve(shape, centered.T).T, axis=1)
+    shape *= max(1.0, scores.max())
+    shape += CORE_MIN_AXIS**2 * identity
+    A = np.linalg.inv(shape)
 
     return(center, A)
 
@@ -122,7 +118,7 @@ def test_rank(true_diff, pred_diff, accuracy):
 
     return(pred)
 
-def quadratic_core(x, y, cov, accuracy):
+def quadratic_core(x, y, x_opt, cov, accuracy):
 
     n, n_dim = x.shape
 
@@ -131,9 +127,6 @@ def quadratic_core(x, y, cov, accuracy):
 
     if (n < init_p + 3):
         return None
-
-    i_opt = np.argmax(y)
-    x_opt = x[i_opt]
 
     eta = 1e-12 * np.trace(cov)/n_dim
     L = np.linalg.cholesky(cov + eta*np.eye(n_dim))
@@ -230,7 +223,7 @@ def quadratic_core(x, y, cov, accuracy):
     axis_lengths_sq, dir_x = np.linalg.eigh(map_axes)
 
     #flooring the clipping in case of
-    axis_lengths_sq = np.maximum(axis_lengths_sq, (1e-3)**2)
+    axis_lengths_sq = np.maximum(axis_lengths_sq, CORE_MIN_AXIS**2)
     A = dir_x @ np.diag(1/axis_lengths_sq)@dir_x.T
 
     dx = x_opt - center
@@ -250,34 +243,84 @@ def check_containement(x, ellipsoid):
     inside = np.sum((delta@A)*delta, axis=-1) <= 1.0 + 1e-12
     return(inside)
 
-def owners_quadratic(archive, quadratic_cores):
-    #attributes owners according to quadratic cores
+#reusing previous assignments
+def compute_pure_owners(owners, successors):
+    pure_owner = owners.copy()
+    highest, nearest = successors.T
+
+    pending = np.flatnonzero((owners == UNOWNED) & (highest >= 0))
+    pure_owner[pending] = UNKNOWN
+
+    # A point with one successor inherits that successor's label.
+    nearest = np.where(nearest < 0, highest, nearest)
+
+    while pending.size:
+        a = pure_owner[highest[pending]]
+        b = pure_owner[nearest[pending]]
+
+        both_known = (a != UNKNOWN) & (b != UNKNOWN)
+        ready = both_known | (a == MIXED) | (b == MIXED)
+
+        a_ready = a[ready]
+        b_ready = b[ready]
+        pure_owner[pending[ready]] = np.where(a_ready == b_ready, a_ready, MIXED)
+
+        pending = pending[~ready]
+
+    return pure_owner
+
+def shrink_and_assign_cores(archive, successors, kd_tree=None):
 
     n = archive.arxiv_i
     x = archive.arxiv["x"][:n]
+    #owners receive geometric assignements while pure_owner holds the labels before core assignment
     owners = archive.owners[:n].copy()
-    #this copy is mandatory, because it is also used for the quadratic core shrinking, which mutates owners if no copy().
-    unassigned = np.flatnonzero(owners == -1)
+    pure_owner = compute_pure_owners(owners, successors)
+    active_cores = []
+    limit = 1 + 1e-12
 
-    for elite_id, core in enumerate(quadratic_cores):
-        if not len(unassigned):
-            break
-        if core is None:
+    for eid, core in enumerate(archive.optima["quadratic"]):
+        center, A = core
+        values, directions = np.linalg.eigh(A)
+
+        if kd_tree is not None:
+            radius = np.sqrt(limit / values[0])
+            rows = np.asarray(kd_tree.query_ball_point(center, radius, return_sorted=True), dtype=np.intp)
+        else:
+            half_width = np.sqrt((directions**2) @ (limit / values))
+            axes = np.argsort(half_width)
+
+            j = axes[0]
+            rows = np.flatnonzero(np.abs(x[:, j] - center[j]) <= half_width[j])
+            for j in axes[1:]:
+                rows = rows[np.abs(x[rows, j] - center[j]) <= half_width[j]]
+
+        inside_rows = rows[check_containement(x[rows], core)]
+        labels = pure_owner[inside_rows]
+        foreign_rows = inside_rows[(labels >= 0) & (labels != eid)]
+
+        active = core
+        if foreign_rows.size:
+            active = shrink_core(core, archive.optima["x"][eid], x[foreign_rows])
+        active_cores.append(active)
+
+        if active is None:
             continue
 
-        inside = check_containement(x[unassigned], core)
-        owners[unassigned[inside]] = elite_id
-        unassigned = unassigned[~inside]
+        #if no pure foreign points inside, then inside_rows gives the containment results for assignement ; if core shrink we can therefore can check only the unowned subset instead of everything :D
+        unowned_rows = inside_rows[owners[inside_rows] == UNOWNED]
+        if foreign_rows.size:
+            unowned_rows = unowned_rows[check_containement(x[unowned_rows], active)]
+        owners[unowned_rows] = eid
 
-    return(owners)
+    return active_cores, owners
 
 def shrink_core(core, elite, foreign):
 
     #emergency shrinking in case a pure point from another elite is discovered in another quadratic core. This is EXTREMELY rare to trigger, but can save accidental edge cases where a quadratic core got a bit elongated
 
     center, A = core
-    hits = foreign[check_containement(foreign, core)]
-    if len(hits) == 0:
+    if len(foreign) == 0:
         return(core)
 
     eig, V = np.linalg.eigh(A)
@@ -285,7 +328,7 @@ def shrink_core(core, elite, foreign):
     elite_u = (elite-center)@V
     limit = 1 + 1e-12 #check containement threshold, just for numerical purposes
 
-    for u in (hits-center)@V:
+    for u in (foreign-center)@V:
         z2 = (u/axes)**2
         q = z2.sum()
         if q > limit:

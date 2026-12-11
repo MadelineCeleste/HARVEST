@@ -1,0 +1,88 @@
+{
+  "function": 18,
+  "seed": 1,
+  "found": 4,
+  "peak_ids_one_based": [
+    1,
+    2,
+    5,
+    6
+  ],
+  "evaluations": 390580,
+  "restarts": 26,
+  "checkpoint_count": 27,
+  "checkpoint_counts_identical": true,
+  "state_matches": {
+    "archive_x": true,
+    "archive_y": true,
+    "owners": true,
+    "mass": true,
+    "neighbor_ids": true,
+    "neighbor_distances": true,
+    "successors": true,
+    "order": true,
+    "elite_x": true,
+    "elite_y": true,
+    "seed_rng_next_state": true
+  },
+  "elapsed_seconds": {
+    "reference": 203.53512567601865,
+    "candidate": 194.09232487602276,
+    "saved": 9.442800799995894,
+    "percent_reduction": 4.639396157608035
+  },
+  "phases": {
+    "sampling.draw": {
+      "reference": 31.384062779980013,
+      "candidate": 24.47596522999811,
+      "saved": 6.908097549981903,
+      "percent_reduction": 22.011482701941954
+    },
+    "native.knn_repulsion": {
+      "reference": 30.606991575914435,
+      "candidate": 23.842335317254765,
+      "saved": 6.76465625865967,
+      "percent_reduction": 22.101669946493473
+    },
+    "graph.propagation": {
+      "reference": 4.8980284010467585,
+      "candidate": 0.7969086100638378,
+      "saved": 4.101119790982921,
+      "percent_reduction": 83.73001247004753
+    },
+    "native.hnsw_insert": {
+      "reference": 43.77884931306471,
+      "candidate": 44.416342821961734,
+      "saved": -0.6374935088970233,
+      "percent_reduction": -1.4561678045447832
+    },
+    "native.knn_archive": {
+      "reference": 26.430218908266397,
+      "candidate": 26.838124802859966,
+      "saved": -0.4079058945935685,
+      "percent_reduction": -1.5433315025097678
+    },
+    "old.update": {
+      "reference": 33.508155978954164,
+      "candidate": 33.642903868953,
+      "saved": -0.13474788999883458,
+      "percent_reduction": -0.40213460294104864
+    },
+    "objective.cec": {
+      "reference": 47.69591754907742,
+      "candidate": 47.69407247941126,
+      "saved": 0.0018450696661602706,
+      "percent_reduction": 0.0038684016598732143
+    }
+  },
+  "repulsion_queries": {
+    "reference": 386834,
+    "candidate": 287249,
+    "saved": 99585,
+    "percent_reduction": 25.743600614216952
+  },
+  "budget_refused_attempt_draw_seconds": [
+    1.8539187890128233,
+    0.0
+  ]
+}

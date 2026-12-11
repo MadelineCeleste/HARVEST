@@ -1,0 +1,29 @@
+{
+  "restart": 7,
+  "n_old": 35300,
+  "n_new": 18650,
+  "n_pairs": 658345000,
+  "seconds": {
+    "setup": 0.015301448001991957,
+    "gram": 0.5823146053007804,
+    "screen": 6.265173152292846,
+    "row_loop": 1.124463880143594,
+    "unassigned": 0.016763522260589525
+  },
+  "total_seconds": 8.004016607999802,
+  "block_counts": {
+    "blocks": 2622,
+    "row_blocks_with_hits": 75096
+  },
+  "method_sha256": "078fd5e574f69fe2f9597cad8be44bc2611b7e54f8b2f864ee173f5e6dceee0d",
+  "input_sha256": [
+    "d279ef0b6dd017864df7ea865b1bd49b65cd6166fc1cce3bd731ffceb84ef3ef",
+    "ccf364d0397f9e2e992a49d6a283e963615bc7989ccc98fccb8b2f8ec9d540a1",
+    "b8e8943ed46685ed2b50b05b3c4a2ed4cdb99725c08141a2cfba7383d2536d06"
+  ],
+  "result_sha256": [
+    "d62a8f0ae2654aa4405d47758bdf4bc8c8f5fd56063c51a62dd792f83a275049",
+    "fda59ee6e6cdbba555d9c89c347607da5566e682c5311abdfb95503c1d00d752"
+  ],
+  "changed_rows": 16689
+}

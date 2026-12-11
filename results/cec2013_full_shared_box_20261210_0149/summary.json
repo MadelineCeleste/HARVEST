@@ -1,0 +1,169 @@
+{
+  "pairs": 1000,
+  "mpr": 0.893128086419753,
+  "full_recoveries": 602,
+  "evaluations": 176322165,
+  "elapsed_campaign_seconds": 12271.553136,
+  "per_function": {
+    "1": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 768.32,
+      "mean_seconds": 0.26316241702006665,
+      "median_seconds": 0.2203293105267221
+    },
+    "2": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 893.48,
+      "mean_seconds": 0.299187370443251,
+      "median_seconds": 0.30225864550448023
+    },
+    "3": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 499.48,
+      "mean_seconds": 0.13898702662088908,
+      "median_seconds": 0.1382019559823675
+    },
+    "4": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 1814.56,
+      "mean_seconds": 0.44253509667876645,
+      "median_seconds": 0.44120977401325945
+    },
+    "5": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 938.04,
+      "mean_seconds": 0.2050614216568647,
+      "median_seconds": 0.2055189560051076
+    },
+    "6": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 32804.56,
+      "mean_seconds": 5.619289581998601,
+      "median_seconds": 5.031531028507743
+    },
+    "7": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 22494.38,
+      "mean_seconds": 4.339168012262089,
+      "median_seconds": 4.265015760494862
+    },
+    "8": {
+      "runs": 50,
+      "mean_pr": 0.9832098765432099,
+      "full_recoveries": 13,
+      "mean_fe": 389171.26,
+      "mean_seconds": 82.43198661814269,
+      "median_seconds": 84.98642827500589
+    },
+    "9": {
+      "runs": 50,
+      "mean_pr": 0.9901851851851852,
+      "full_recoveries": 4,
+      "mean_fe": 394468.36,
+      "mean_seconds": 145.11930293542392,
+      "median_seconds": 148.36728430350195
+    },
+    "10": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 4871.64,
+      "mean_seconds": 1.1869348744570742,
+      "median_seconds": 1.199630455521401
+    },
+    "11": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 4111.5,
+      "mean_seconds": 1.1526066717598586,
+      "median_seconds": 1.148281459492864
+    },
+    "12": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 30755.58,
+      "mean_seconds": 8.545446866138372,
+      "median_seconds": 8.574248507997254
+    },
+    "13": {
+      "runs": 50,
+      "mean_pr": 1.0,
+      "full_recoveries": 50,
+      "mean_fe": 19476.8,
+      "mean_seconds": 4.839231043235632,
+      "median_seconds": 4.631845648982562
+    },
+    "14": {
+      "runs": 50,
+      "mean_pr": 0.95,
+      "full_recoveries": 35,
+      "mean_fe": 237302.06,
+      "mean_seconds": 63.708168160679634,
+      "median_seconds": 54.68083008597023
+    },
+    "15": {
+      "runs": 50,
+      "mean_pr": 0.75,
+      "full_recoveries": 0,
+      "mean_fe": 399780.66,
+      "mean_seconds": 122.53765186434204,
+      "median_seconds": 124.08223576200544
+    },
+    "16": {
+      "runs": 50,
+      "mean_pr": 0.79,
+      "full_recoveries": 0,
+      "mean_fe": 399536.26,
+      "mean_seconds": 130.98918008845766,
+      "median_seconds": 131.9552826419822
+    },
+    "17": {
+      "runs": 50,
+      "mean_pr": 0.745,
+      "full_recoveries": 0,
+      "mean_fe": 399715.58,
+      "mean_seconds": 135.93975533599615,
+      "median_seconds": 137.05024932097876
+    },
+    "18": {
+      "runs": 50,
+      "mean_pr": 0.6666666666666665,
+      "full_recoveries": 0,
+      "mean_fe": 398025.44,
+      "mean_seconds": 268.76121656821516,
+      "median_seconds": 269.7870562244789
+    },
+    "19": {
+      "runs": 50,
+      "mean_pr": 0.6225,
+      "full_recoveries": 0,
+      "mean_fe": 396926.54,
+      "mean_seconds": 312.36259440878524,
+      "median_seconds": 315.47219481051434
+    },
+    "20": {
+      "runs": 50,
+      "mean_pr": 0.365,
+      "full_recoveries": 0,
+      "mean_fe": 392088.8,
+      "mean_seconds": 543.8232299498591,
+      "median_seconds": 549.0578597995045
+    }
+  }
+}

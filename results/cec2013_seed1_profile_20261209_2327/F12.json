@@ -1,0 +1,193 @@
+{
+  "function": 12,
+  "seed": 1,
+  "accuracy": 1e-05,
+  "found": 8,
+  "total": 8,
+  "pr": 1.0,
+  "fe": 33414,
+  "fe_budget": 200000,
+  "completed_restarts": 10,
+  "stopping_reason": "all_optima_found",
+  "elapsed_seconds": 11.8813111030031,
+  "status": "complete",
+  "dimension": 2,
+  "started_utc": "2026-12-09T22:29:26.198023+00:00",
+  "finished_utc": "2026-12-09T22:29:38.080481+00:00",
+  "cpu_seconds": 11.824251745000002,
+  "peak_rss_mib": 162.8828125,
+  "phase_seconds": {
+    "sampling": 0.026231016003293917,
+    "objective": 4.852992427011486,
+    "evaluation": 0.31835989776300266,
+    "index": 0.1708013550087344,
+    "hvc": 0.1964926059008576,
+    "incubation": 0.03546813398133963,
+    "cma": 5.73796394065721,
+    "fit": 0.2962944769533351,
+    "dhng": 0.029496742936316878,
+    "purity": 0.029547950020059943,
+    "geometry": 0.017200970032718033,
+    "mass": 0.14727853401564062,
+    "scoring": 0.001445225003408268,
+    "other": 0.021737827715696767
+  },
+  "detail_exclusive_seconds": {
+    "sampling.draw": 0.026231016003293917,
+    "objective.cec": 4.852992427011486,
+    "evaluation.batch": 0.31835989776300266,
+    "index.oracle_tree": 0.019077686971286312,
+    "hvc.cluster": 0.1964926059008576,
+    "incubation.affine_rank": 0.025727714964887127,
+    "incubation.companions": 0.009740419016452506,
+    "cma.setup": 0.8739333728735801,
+    "cma.optimize": 4.8640305677836295,
+    "fit.mvee": 0.008665174013003707,
+    "fit.quadratic": 0.2876293029403314,
+    "index.query_neighbors": 0.044379818049492314,
+    "index.kd_update": 0.034226246003527194,
+    "dhng.successors": 0.029496742936316878,
+    "purity.labels": 0.029547950020059943,
+    "geometry.shrink_and_assign": 0.017200970032718033,
+    "mass.propagation": 0.14727853401564062,
+    "scoring.recovery": 0.001445225003408268,
+    "index.kd_merge_old": 0.07311760398442857
+  },
+  "detail_inclusive_seconds": {
+    "sampling.draw": 0.026231016003293917,
+    "objective.cec": 4.852992427011486,
+    "evaluation.batch": 5.171352324774489,
+    "index.oracle_tree": 0.019077686971286312,
+    "hvc.cluster": 0.3502270099997986,
+    "incubation.affine_rank": 0.025727714964887127,
+    "incubation.companions": 0.019316821999382228,
+    "cma.setup": 0.8739333728735801,
+    "cma.optimize": 10.113257441291353,
+    "fit.mvee": 0.008665174013003707,
+    "fit.quadratic": 0.2876293029403314,
+    "index.query_neighbors": 0.044379818049492314,
+    "index.kd_update": 0.15172366803744808,
+    "dhng.successors": 0.029496742936316878,
+    "purity.labels": 0.029547950020059943,
+    "geometry.shrink_and_assign": 0.046748920052777976,
+    "mass.propagation": 0.14727853401564062,
+    "scoring.recovery": 0.001445225003408268,
+    "index.kd_merge_old": 0.07311760398442857
+  },
+  "calls": {
+    "sampling.draw": 10,
+    "objective.cec": 33414,
+    "evaluation.batch": 3442,
+    "index.oracle_tree": 10,
+    "hvc.cluster": 10,
+    "incubation.affine_rank": 20,
+    "incubation.companions": 10,
+    "cma.setup": 152,
+    "cma.optimize": 195,
+    "fit.mvee": 8,
+    "fit.quadratic": 8,
+    "index.query_neighbors": 10,
+    "index.kd_update": 10,
+    "dhng.successors": 10,
+    "purity.labels": 10,
+    "geometry.shrink_and_assign": 10,
+    "mass.propagation": 10,
+    "scoring.recovery": 10,
+    "index.kd_merge_old": 9
+  },
+  "checkpoints": [
+    {
+      "attempt": 1,
+      "completed": 1,
+      "fe": 2564,
+      "elites": 4,
+      "seconds": 0.8110258500091732
+    },
+    {
+      "attempt": 2,
+      "completed": 2,
+      "fe": 3770,
+      "elites": 5,
+      "seconds": 0.37980134098324925
+    },
+    {
+      "attempt": 3,
+      "completed": 3,
+      "fe": 4013,
+      "elites": 5,
+      "seconds": 0.09110610198695213
+    },
+    {
+      "attempt": 4,
+      "completed": 4,
+      "fe": 4966,
+      "elites": 6,
+      "seconds": 0.4123625429929234
+    },
+    {
+      "attempt": 5,
+      "completed": 5,
+      "fe": 5742,
+      "elites": 6,
+      "seconds": 0.2916741889785044
+    },
+    {
+      "attempt": 6,
+      "completed": 6,
+      "fe": 6770,
+      "elites": 6,
+      "seconds": 0.33546379397739656
+    },
+    {
+      "attempt": 7,
+      "completed": 7,
+      "fe": 10246,
+      "elites": 7,
+      "seconds": 1.2571755739918444
+    },
+    {
+      "attempt": 8,
+      "completed": 8,
+      "fe": 13189,
+      "elites": 7,
+      "seconds": 1.0299689649837092
+    },
+    {
+      "attempt": 9,
+      "completed": 9,
+      "fe": 20255,
+      "elites": 7,
+      "seconds": 2.5040930719987955
+    },
+    {
+      "attempt": 10,
+      "completed": 10,
+      "fe": 33414,
+      "elites": 8,
+      "seconds": 4.764816758019151
+    }
+  ],
+  "source_sha256": {
+    "DHNG.py": "57cf93ee802a4bb416adb3f0af4079ca0fb2653b4f91fea5dea15b01a77cb607",
+    "__init__.py": "5dc0965afe20c6c7408f18244c28554bf6fb7c0065b0462548689ec720bb220b",
+    "ellipsoids.py": "e5fc4c1c0179389e265b0702ddff9f6d7af829b8a729d6ece70556fd4ed3a52c",
+    "harvest_main.py": "05447e6d2697cb602c4ef93a88515f55096099c16063cff39fffdc30455cbe3c",
+    "hvc.py": "ae35f4afc8e39f120a6a8248973b5e7ee8b3acb226d656826de9e61d872ac6e3",
+    "incubation_leftovers.py": "d33cd7a1f4d40ebf8b0e84fbb8ca21d385d08e012cec24f91722b55614079f75",
+    "local_opt.py": "fd2d4f69a4a0538bdd613d2a0ed2d85f87644b0999cdfbfbf82b0ad4bb7677f9",
+    "recorder.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "tests/cec2013.py": "6c5c8ec2eba0bb9ef15f585d1b0b20a0f862bfe00e141a7ef73b32cb80979441",
+    "tests/run_cec2013.py": "0f965799db93574aed54d67f814900d4528480125ea3268794cbfd481c6fb7cf",
+    "utils/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "utils/math_utils.py": "89c4e3af0deb96dfb83d9f6f2dc33d603b310e9ed8bd56f67bd744b37289783d"
+  },
+  "python": "3.12.3",
+  "versions": {
+    "numpy": "2.5.5",
+    "scipy": "1.18.1",
+    "cma": "4.6.0",
+    "scikit-learn": "1.9.1",
+    "hnswlib": "0.8.0"
+  }
+}

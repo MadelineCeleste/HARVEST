@@ -1,7 +1,6 @@
 import numpy as np
 from scipy.spatial import cKDTree
-from scipy.spatial.distance import cdist
-from . import ellipsoids as ells
+from ._neighbor_update import update_old_rows
 
 class Tree:
 
@@ -98,51 +97,16 @@ class Tree:
         if n > n_old:
             self.tree = cKDTree(x)
             ids[n_old:] , distances[n_old:] = self._archive_neighbors(n_old, k)
-            if n_old > 0 : #weird condition no ?
-
-                order = np.lexsort((ids[:n_old], distances[:n_old]), axis=1)
-                ids[:n_old] = np.take_along_axis(ids[:n_old], order, axis=1)
-
-                rows, merged_ids, merged_distances = self._merge_new_kd(x, ids[:n_old], distances[:n_old])
-
-                ids[rows] = merged_ids
-                distances[rows] = merged_distances
+            if n_old:
+                ids[:n_old], distances[:n_old] = self._update_old_rows(
+                    x, ids[:n_old], distances[:n_old]
+                )
 
         self.n_indexed = n
         self.n_builds += 1
 
         self.ids = ids
         self.distances = distances
-
-    def _merge_new_kd(self, x, old_ids, old_distances):
-
-        ### check each old rows saved radius against its nearest newcomer ; this is done to shortcut query later on
-
-        n_old, k = old_ids.shape
-        new_tree = cKDTree(x[n_old:])
-        radii = old_distances[:,-1]
-        bound = radii.max()
-        bound += 64*np.finfo(float).eps*max(1,bound) #for ties at bound
-
-        nearest_dist, nearest_id = new_tree.query(x[:n_old], k=1, distance_upper_bound=bound)
-        affected = np.flatnonzero(nearest_dist <= radii)
-        if not affected.size:
-            return(affected, old_ids[affected], old_distances[affected])
-
-        n_candidates = min(k, len(x)-n_old)
-        if n_candidates == 1:
-            new_distances = nearest_dist[affected, None]
-            new_ids = nearest_id[affected, None]
-        else:
-            new_distances, new_ids = new_tree.query(x[affected], k=n_candidates)
-
-        candidates = np.hstack((old_ids[affected], new_ids + n_old))
-        lengths = np.hstack((old_distances[affected], new_distances))
-        keep = np.lexsort((candidates, lengths), axis=1)[:,:k]
-        merged_ids = np.take_along_axis(candidates, keep, axis=1)
-        merged_distances = np.take_along_axis(lengths, keep, axis=1)
-
-        return(affected, merged_ids, merged_distances)
 
     def update_hnsw(self, x):
 
@@ -186,44 +150,13 @@ class Tree:
         return(ids[keep].reshape(len(points),k), distances[keep].reshape(len(points), k))
 
     def _update_old_rows(self, x, old_ids, old_distances):
-
-        n_old, k = old_ids.shape
-        d = self.n_dim
-
-        order = np.lexsort((old_ids, old_distances), axis=1)
-        ids = np.take_along_axis(old_ids, order, axis=1)
-        distances = old_distances.copy()
-
-        norms = np.einsum("ij,ij->i", x, x)
-        x32 = x.astype(np.float32) #necessary or not ? to check.
-        screen_eps = 8*(d+2)*np.finfo(np.float32).eps
-        screen_floor = 8*d*np.finfo(np.float32).tiny
-
-        for old_start in range(0, n_old, 256):
-            old = slice(old_start, min(old_start + 256, n_old))
-            for new_start in range(n_old, len(x), 1024):
-                new = slice(new_start, new_start +1024)
-
-                gram = x32[old] @ x32[new].T
-                scale = norms[old, None] + norms[None, new]
-                approx_sq = scale - 2.0 * gram.astype(np.float64)
-                radius_sq = distances[old, -1, None]**2
-                possible = approx_sq <= radius_sq + screen_eps*scale + screen_floor
-
-                for offset in np.flatnonzero(possible.any(axis=1)):
-                    row = old_start + offset
-                    incoming = new_start + np.flatnonzero(possible[offset])
-
-                    measured = cdist(x[row:row+1], x[incoming], metric="euclidean")[0]
-                    candidates = np.concatenate((ids[row], incoming))
-                    lengths = np.concatenate((distances[row], measured))
-                    keep = np.lexsort((candidates, lengths))[:k]
-                    ids[row] = candidates[keep]
-                    distances[row] = lengths[keep]
-
-        return(ids, distances)
+        return update_old_rows(x, old_ids, old_distances)
 
 ### DHNG ###
+
+UNKNOWN = -3
+UNOWNED = -1
+MIXED = -2
 
 def build_dhng(archive, tree):
 
@@ -255,29 +188,13 @@ def build_dhng(archive, tree):
 
     successors = np.column_stack((highest, nearest))
 
-    # membership propagation in owners #
-
-    owners = archive.owners[:n]
-
-    mass, pure_owner = propagate_ownership(order, successors, owners)
-
-    # formatting #
-
-    dhng = {"order": order,
+    return {"order": order,
             "successors": successors,
-            "neighbor_radius": tree.distances[:,-1].copy(),
-            "mass": mass,
-            "pure_owner": pure_owner}
-
-    return(dhng)
+            "neighbor_radius": tree.distances[:,-1].copy()}
 
 def propagate_ownership(order, successors, owners):
-
-    #used for classic DNHG and for quadratic core shrinking
-
     anchored = owners >= 0
     mass = anchored.astype(np.float64)
-    pure_owner = owners.copy()
 
     for i in order:
         if anchored[i]:
@@ -287,15 +204,12 @@ def propagate_ownership(order, successors, owners):
         if highest == -1:
             continue
 
-        mass[i] = mass[highest]
-        pure_owner[i] = pure_owner[highest]
-
-        if nearest != -1:
+        if nearest == -1:
+            mass[i] = mass[highest]
+        else:
             mass[i] = 0.5 * (mass[highest] + mass[nearest])
-            if pure_owner[highest] != pure_owner[nearest]:
-                pure_owner[i] = -2 #mixed
 
-    return(mass, pure_owner)
+    return mass
 
 def repulse(x, rolls, tree, graph):
 
